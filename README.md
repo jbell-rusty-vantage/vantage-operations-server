@@ -2,6 +2,8 @@
 
 A separate Express API with its own Vercel project. Its first feature is the Owner's transportation pricing calculator for the Granot browser extension.
 
+Use the [implementation map](docs/code-map.md) to trace pricing, Mongo Health or readiness from an HTTP route to authorization, storage and verification.
+
 This service uses the existing Atlas deployment and production database, `vantagemovers`. It does not replace `vantage-main-server`, migrate existing functionality, or create another production database. The current main server remains the owner of its existing domains and collections.
 
 ## Current state
@@ -53,7 +55,7 @@ The readiness route returns 503 if auth or MongoDB is unconfigured or unavailabl
 4. Link the new project with `pnpm exec vercel link`. Deploy a preview with `pnpm exec vercel`, then production with `pnpm exec vercel --prod` when configured and ready. Automatic Git deployments are disabled, matching the existing server's manual deployment convention.
 5. Verify `/health` and the authenticated readiness endpoint. Neither check writes data.
 
-The scaffold was deployed on October 25, 2026 to the **Vantage** Vercel team (`vantage-4d3db9ef`), project `vantage-operations-server`: [production](https://vantage-operations-server.vercel.app), [Vercel project](https://vercel.com/vantage-4d3db9ef/vantage-operations-server). Public liveness is verified. MongoDB and auth credentials remain for the user to supply; protected readiness currently reports `API_AUTH_NOT_CONFIGURED`. The GitHub repository is [jbell-rusty-vantage/vantage-operations-server](https://github.com/jbell-rusty-vantage/vantage-operations-server), with `origin` pointing there and `main` as the primary branch.
+The scaffold was deployed on October 25, 2026 to the **Vantage** Vercel team (`vantage-4d3db9ef`), project `vantage-operations-server`. The initial liveness and readiness observations are in the deployment evidence below. The GitHub repository uses `main` as its primary branch. [Production](https://vantage-operations-server.vercel.app) · [Vercel project](https://vercel.com/vantage-4d3db9ef/vantage-operations-server) · [GitHub](https://github.com/jbell-rusty-vantage/vantage-operations-server)
 
 See [deployment evidence](docs/DEPLOYMENT.md) and [database placement recommendation](docs/DATABASE-DECISION.md). The full planned feature contract starts at [the pricing specification](docs/pricing/SPECIFICATION.md), with [extension integration](docs/pricing/EXTENSION.md).
 

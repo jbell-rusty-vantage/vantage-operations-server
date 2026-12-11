@@ -1,6 +1,6 @@
 # Agent guidance
 
-This is a new independent Express/Vercel server for Moving Operations and Analytics. Start with `README.md`, `docs/environment.md`, and `docs/pricing/PLAN.md`. Use the parent workspace `CONTEXT.md` vocabulary when available.
+This is the independent Express/Vercel server for Moving Operations and Analytics. Start with the [implementation map](docs/code-map.md) to find routes, authorization, persistence and focused checks. Use [the README](README.md), [environment names](docs/environment.md), [pricing specification](docs/pricing/SPECIFICATION.md) and [Mongo Health contract](docs/mongo-health.md) for setup and detailed behavior. Use the parent workspace `CONTEXT.md` vocabulary when available.
 
 - The user explicitly chose this separate service on October 25, 2026. New transportation pricing behavior belongs here, superseding the earlier proposal to add it to `vantage-main-server`.
 - Production remains on the existing `vantagemovers` database and Atlas deployment. Do not create a second production database or move existing functionality here.
