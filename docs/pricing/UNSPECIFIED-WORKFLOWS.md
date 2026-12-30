@@ -1,6 +1,6 @@
 # Pricing lock-in and document write follow-ups
 
-Recorded October 26, 2026 from the user's clarification. These are known missing workflows, not implemented capabilities. The user asked to complete and deploy everything else while documenting them.
+Recorded October 26, 2026 from the user's clarification. Neither workflow is built in this server.
 
 The supplied `Agent_Pricing_Engine_Developer_Handoff(1).docx` has identical document content to the original handoff used for the specification. Its twelve sections define the transportation calculation, backend configuration and internal display. They do not define a sales rep acceptance submission or final document field write. Section 12 explicitly excludes quote/contract generation and ancillary fees.
 
