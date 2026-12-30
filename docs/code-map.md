@@ -1,6 +1,6 @@
 # Operations API implementation map
 
-This repository owns transportation pricing and the Owner's live Mongo Health view. The main server still owns Lead intake, Booking and Cancellation, Granot automation and webhooks, Master Sheets and document retirement. Both APIs use the existing Atlas database in production. Operations owns writes to the four `moving_pricing_*` collections. Mongo Health reads database metadata across the shared database. [Database ownership](DATABASE-DECISION.md)
+This repository owns transportation pricing and the Owner's live Mongo Health view. The main server still owns Lead intake, Booking and Cancellation, Granot automation and webhooks, Master Sheets and document retirement. Both APIs use the existing Atlas database in production. Operations owns writes to the four `moving_pricing_*` collections. Mongo Health reads database metadata across the shared database.
 
 ## HTTP entry points and infrastructure
 
@@ -22,7 +22,7 @@ Routes under `/api/v1/pricing` enter [`pricingRouter`](../src/services/pricing/r
 | `POST /drafts`, `GET /drafts/:id`, `PUT /drafts/:id`, `POST /drafts/:id/preview` | Signed Owner. [`createDraft`, `getDraft`, `saveDraft` and `previewDraft`](../src/services/pricing/store.ts) load or edit the draft. [`preview` and `warnings`](../src/services/pricing/preview.ts) compute differences, sample results and a warning acknowledgement hash. |
 | `POST /drafts/:id/publish`, `POST /activate`, `POST /enabled` | Signed Owner. [`PricingStore.command`](../src/services/pricing/store.ts) uses operation ID plus request identity for replay, optimistic version checks and a Mongo transaction for control, change history and any draft/revision changes. Activation selects a saved revision when restoring rates. Publish activates the new revision and preserves the existing calculation-enabled flag. |
 
-[`setupPricing`](../src/services/pricing/setup.ts) defines validators and indexes for `moving_pricing_drafts`, `moving_pricing_revisions`, `moving_pricing_control` and `moving_pricing_changes`. [`ops/pricing-setup.ts`](../ops/pricing-setup.ts) requires an explicit matching database. It reports by default and mutates only with `--apply`. See the [pricing specification](pricing/SPECIFICATION.md), [extension contract](pricing/EXTENSION.md) and [release procedure](pricing/workspace/RELEASE.md).
+[`setupPricing`](../src/services/pricing/setup.ts) defines validators and indexes for `moving_pricing_drafts`, `moving_pricing_revisions`, `moving_pricing_control` and `moving_pricing_changes`. [`ops/pricing-setup.ts`](../ops/pricing-setup.ts) requires an explicit matching database. It reports by default and mutates only with `--apply`. See the [pricing specification](pricing/SPECIFICATION.md), [extension contract](pricing/EXTENSION.md) and [release procedure](pricing/RELEASE.md).
 
 ## Mongo Health
 
@@ -31,4 +31,4 @@ The Admin Systems page reaches [`mongoHealthRouter`](../src/services/mongo-healt
 ## Local proof paths
 
 - `pnpm check` typechecks and runs the default offline suite. [HTTP/readiness tests](../src/app.test.ts) and [Mongo Health tests](../src/services/mongo-health/health.test.ts) cover routing, authorization, caching and read behavior. [Pricing domain acceptance](../tests/integration/domain-acceptance.test.ts) and [auth conformance](../tests/integration/auth-conformance.test.ts) cover calculation and actor boundaries.
-- To reproduce a publication failure or concurrent activation against real transactions, use [`tests/integration/transactions.test.ts`](../tests/integration/transactions.test.ts). Start the [Operations local stack](local-development.md) and run `node tests/integration/local-replica-preflight.mjs` first. The [release procedure](pricing/workspace/RELEASE.md) gives the PowerShell command to run the test with `PRICING_LOCAL_INTEGRATION=1` and clear the flag afterwards. The fixture verifies the loopback `pricing-local` replica and uses disposable `vantage_pricing_qa_*` databases.
+- To reproduce a publication failure or concurrent activation against real transactions, use [`tests/integration/transactions.test.ts`](../tests/integration/transactions.test.ts). Start the [Operations local stack](local-development.md) and run `node tests/integration/local-replica-preflight.mjs` first. The [release procedure](pricing/RELEASE.md) gives the PowerShell command to run the test with `PRICING_LOCAL_INTEGRATION=1` and clear the flag afterwards. The fixture verifies the loopback `pricing-local` replica and uses disposable `vantage_pricing_qa_*` databases.

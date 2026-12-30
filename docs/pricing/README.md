@@ -1,27 +1,17 @@
-# Transportation pricing specification packet
+# Transportation pricing
 
-Start with [SPECIFICATION.md](SPECIFICATION.md) for the complete proposed data model, calculation rules, configuration lifecycle, APIs, authorization, Owner controls, errors and acceptance criteria. [EXTENSION.md](EXTENSION.md) supplies the source-backed Granot selectors, frame handling, display, freshness, permissions and browser test plan.
+Calculates the transportation part of a move from the Owner's rates. The Granot extension reads the move and shows the price. Admin → Setup → Transportation pricing holds the rates.
 
-The user's hosting decision supersedes the initial review's proposal to append pricing to the main server. The new runtime is the independent `vantage-operations-server`, deployed to [Vercel production](https://vantage-operations-server.vercel.app). Existing behavior remains where it is. The first release implements the Owner's transportation policy; broad move-price prediction remains later research.
-
-Supporting documents:
-
-- [PLAN.md](PLAN.md): implementation sequence and remaining policy decisions.
-- [Database recommendation](../DATABASE-DECISION.md): same cluster versus same database, ownership and backup implications.
-- [Deployment evidence](../DEPLOYMENT.md): current scaffold status and checks.
-- [Environment inventory](../environment.md): configuration the user supplies.
-- [Unspecified workflows](UNSPECIFIED-WORKFLOWS.md): the user's acknowledged Sales rep lock-in submission and final document write gaps; no writeback is claimed.
-
-## Boundaries
+- [Specification](SPECIFICATION.md): rules, data, routes, access and errors.
+- [Extension integration](EXTENSION.md): what is read from Granot, and when a price is no longer valid.
+- [Release and rollback](RELEASE.md): setup command, steps before switching on, and how to switch off.
+- [Not built](UNSPECIFIED-WORKFLOWS.md): locking in a price, and writing it back to Granot.
 
 ```mermaid
 flowchart LR
-  Granot[Granot form] -->|Read only| Extension[Extension pricing workspace]
-  Extension -->|Access token and six move inputs| Operations[Operations server]
-  Operations -->|Validate current session| Identity[Existing main server auth]
-  Admin[Admin Owner controls] -->|Authenticated server call| Operations
-  Operations -->|Own pricing collections| Mongo[(Existing Atlas and database)]
-  Existing[Existing main server domains] -->|Existing collections| Mongo
+  Granot[Granot form] -->|Read only| Extension[Extension]
+  Extension -->|Token and six move details| Operations[Operations server]
+  Operations -->|Is this user still allowed?| Main[Main server]
+  Admin[Admin, Owner only] -->|Signed call| Operations
+  Operations -->|Own collections| Mongo[(vantagemovers)]
 ```
-
-The pricing runtime, Owner controls and extension workspace are implemented locally and reconciled on October 26, 2026. Operations and Admin were deployed October 26, 2026; production control remains disabled with no active revision. Extension release status is recorded in the runbook. See the [implementation ledger](workspace/IMPLEMENTATION-CHECKLIST.md), [independent QA](workspace/QA-EVIDENCE.md), and [local/release runbook](workspace/RELEASE.md). Commercial defaults remain proposals until approved; illustrative prices are never production seed data.

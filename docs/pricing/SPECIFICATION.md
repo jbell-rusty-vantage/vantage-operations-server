@@ -1,10 +1,10 @@
 # Transportation pricing specification
 
-Status: engineering contract implemented locally and reconciled 2026-10-26; Operations/Admin deployment completed October 26; commercial approval and calculation enablement remain pending. [PLAN.md](PLAN.md) records the independent-service decision. [EXTENSION.md](EXTENSION.md) defines the browser integration. Actual checks and limits are in [the implementation ledger](workspace/IMPLEMENTATION-CHECKLIST.md).
+The code implements this contract. Commercial approval of the rates, and switching calculations on, are the Owner's decisions ([release](RELEASE.md)). [EXTENSION.md](EXTENSION.md) covers the browser side.
 
 ## Authority and scope
 
-The Owner's `Agent_Pricing_Engine_Developer_Handoff.docx`, sections 1-12, is the pricing-policy source. Its example rates are test fixtures, never approved production rates. The user subsequently selected this independent Express/Vercel service and the existing production `vantagemovers` database. Existing Lead, Booking, Cancellation, Extension User, configuration, and authentication ownership remains with `vantage-main-server`. Database placement and a dedicated scoped Mongo user are discussed in [DATABASE-DECISION.md](../DATABASE-DECISION.md); this contract targets the currently selected database until the Owner changes that decision. A separate database would require explicit backup/restore coverage before production.
+The Owner's `Agent_Pricing_Engine_Developer_Handoff.docx`, sections 1-12, is the pricing-policy source. Its example rates are test fixtures, never approved production rates. The user subsequently selected this independent Express/Vercel service and the existing production `vantagemovers` database. Existing Lead, Booking, Cancellation, Extension User, configuration, and authentication ownership remains with the main server, `vantage-movers-server`.
 
 Source requirements: 300 CF minimum; exact eight mileage bands and seven volume tiers; whole-load base rate; pickup-first active state surcharge without stacking; explicit zero distinct from missing; administrator-managed rates; agents cannot configure; decimal-safe prices; transportation only. Everything explicitly labeled **recommended default** below is an engineering/policy proposal requiring confirmation where listed in the release gates. This document does not imply that an unconfirmed commercial policy is approved.
 
@@ -113,7 +113,7 @@ Idempotency covers publish/activate/set-enabled: globally unique `operation_id` 
 
 Calculation reads the singleton from primary with majority concern, then loads the referenced immutable revision by ID. A simultaneous publish may yield either complete revision, never a blend; pointer read is the calculation's configuration selection point. Return its activation version even if publication finishes before the response. Disablement affects calculations beginning after control commit; it cannot recall already-running responses. No mutable in-process active-pointer cache in v1. Missing referenced revision/hash mismatch is a 503 configuration failure, never fallback to draft/example/older values.
 
-## Proposed API
+## API
 
 All routes below are implemented under `/api/v1/pricing`; JSON responses have `{ok:true,data:...}` or `{ok:false,error:{code,message,fields?},request_id}`. Auth precedes detailed input/configuration error disclosure. Errors never include tokens, Mongo driver text, or credentials. Set `Cache-Control: no-store`; body limit 256 KiB for configuration and 8 KiB for calculation. Configure CORS with exact extension/Admin origins; CORS is not authentication.
 
@@ -198,7 +198,7 @@ On 409, retain the Owner's local unsaved data, show that another change was save
 
 ## Authentication and role boundary
 
-Observed existing authority: [Extension Users](../../../vantage-main-server/docs/knowledge/services/extension-users.md), `src/auth/extension/session.ts` and `tokens.ts`. Main server owns login/refresh and `extension_users`. Access claims include subject, email, roles, token version and expiry; `getExtensionUserFromAccessToken` verifies signature then checks a current active stored user and matching email, role set and token version. Password/role/email changes revoke older sessions; deletion removes access. Merely verifying a matching JWT secret is insufficient.
+Observed existing authority: [Extension Users](https://github.com/jbell-rusty-vantage/vantage-movers-server/blob/main/docs/knowledge/services/extension-users.md), `src/auth/extension/session.ts` and `tokens.ts`. Main server owns login/refresh and `extension_users`. Access claims include subject, email, roles, token version and expiry; `getExtensionUserFromAccessToken` verifies signature then checks a current active stored user and matching email, role set and token version. Password/role/email changes revoke older sessions; deletion removes access. Merely verifying a matching JWT secret is insufficient.
 
 **Selected extension integration:** operations forwards the supplied Bearer access token to the **existing** main-server `GET /api/v1/extension/auth/me` on every calculation. That route already calls `getExtensionUserFromAccessToken` and responds `{ok:true,data:{user:{id,email,roles}}}`. No new main-server endpoint or secret sharing is required. Main server remains the login/refresh authority. Operations never verifies tokens using a copied signing key or reads `extension_users` directly.
 
