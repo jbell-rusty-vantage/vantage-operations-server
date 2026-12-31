@@ -43,4 +43,11 @@ Details: [local stack](docs/local-development.md).
 
 ## Deploy
 
-A Git push does not deploy. With the owner's approval, run `pnpm exec vercel --prod` from a clean checkout of `main`, then check `/health` and the readiness route.
+A Git push does not deploy. With the owner's approval, from a clean checkout of `main`:
+
+1. Note the live deployment's ID, so you can go back: `pnpm exec vercel inspect vantage-operations-server.vercel.app`.
+2. Build without switching traffic: `pnpm exec vercel deploy --prod --skip-domain`.
+3. Check `/health` on the new address, then switch: `pnpm exec vercel promote <new deployment ID>`.
+4. Open Admin → Setup → Transportation pricing. If it loads, the service reaches its database.
+
+To roll back, promote the ID from step 1.
