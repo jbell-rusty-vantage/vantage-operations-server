@@ -1,6 +1,6 @@
 # Granot extension transportation pricing integration
 
-Status: extension implementation reconciled and locally verified October 26, 2026; see [extension evidence](../../../granot_sync_extensions_and_services/docs/transportation-pricing.md). The Owner's DOCX sections 1-12 define the pricing policy; [PLAN.md](PLAN.md) defines the independent service boundary. This feature calculates transportation only in `vantage-operations-server`; the extension reads, displays and copies. Existing Enrichment, Tariff Adjustment and Binding Estimate Fee retain their existing behavior. The Owner source does not identify a Granot writeback field; no charge write is implemented.
+The feature calculates transportation only, in this server; the extension reads, displays and copies. It writes nothing to Granot. **The published extension has this screen, but its source is lost:** the extension repository is older ([release history](https://github.com/jbell-rusty-vantage/granot_sync_extensions_and_services/blob/main/docs/release-provenance.md)). Use this page to rebuild it.
 
 ## Evidence and limits
 
@@ -51,7 +51,7 @@ The selected integration forwards the incoming Bearer access token from operatio
 
 Recommended calculation access is Owner or Sales, pending Owner confirmation; Customer Service alone is denied, while Sales plus Customer Service is allowed by role union. Current workspace gating grants Sales only Binding Estimate Fee and Customer Service only Tariff, so the new workspace requires explicit role/router changes. Role unions and logout behavior must remain intact. Update the existing user-management documentation when implementing rather than changing role meanings in this specification.
 
-The operations scaffold is deployed at `https://vantage-operations-server.vercel.app`; pricing routes are not implemented. The extension's current `wxt.config.ts` host permissions cover Granot, localhost and the existing main server. When implementing, add exactly `https://vantage-operations-server.vercel.app/*` and configure explicit extension CORS origins on operations; inspect [../environment.md](../environment.md) before adding configuration names. Do not assume host permission or CORS authenticates a user. Chrome MV3 and Firefox MV2 builds both need verification.
+The extension calls `https://vantage-operations-server.vercel.app` and needs that exact host permission. Its published origin must be listed in `CORS_ALLOWED_ORIGINS` ([environment](../environment.md)). Neither one signs a user in.
 
 ## Display, freshness and failure behavior
 
@@ -65,7 +65,7 @@ Use DOM mutation observation plus input/change listeners while the workspace is 
 
 Initial release permits display and explicit copying of a labeled breakdown after a freshness check. Do not write `I1TOTAL`, `I1PERCFLBS`, discounts, Others/Extra fields, invoke Submit Charges, book a job, or dispatch Granot field-change events. Granot writeback needs a separate Owner request and exact field/unit/recalculation/approval specification. Existing Binding Estimate Fee writes are not authorization for pricing writeback.
 
-Keep parsed inputs/results in memory. Existing `granot-sync:popup-state-v1` persists preferences only and must not gain snapshots. Log parse outcome codes, missing field names and safe correlation/revision identifiers; exclude full page URLs, DOM dumps, customer contacts and auth tokens. Result retention on the server requires the separate policy decision in PLAN.md.
+Keep parsed inputs/results in memory. Existing `granot-sync:popup-state-v1` persists preferences only and must not gain snapshots. Log parse outcome codes, missing field names and safe correlation/revision identifiers; exclude full page URLs, DOM dumps, customer contacts and auth tokens. The server does not keep calculation results.
 
 ## Fixtures and acceptance
 

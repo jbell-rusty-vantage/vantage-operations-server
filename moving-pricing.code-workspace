@@ -1,9 +1,9 @@
 {
   "folders": [
     { "name": "Operations", "path": "." },
-    { "name": "Extension", "path": "../granot_sync_extensions_and_services" },
+    { "name": "Extension", "path": "../vantage-movers-browser-extensions" },
     { "name": "Admin", "path": "../vantage-admin" },
-    { "name": "Main server reference", "path": "../vantage-main-server" }
+    { "name": "Main server reference", "path": "../vantage-movers-server" }
   ],
   "settings": {
     "search.exclude": {
